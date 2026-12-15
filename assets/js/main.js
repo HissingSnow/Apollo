@@ -30,8 +30,31 @@
     const onScroll = () => header.classList.toggle('scrolled', scrollY > 30);
     onScroll();
     addEventListener('scroll', onScroll, { passive: true });
-    $('#menu-toggle').addEventListener('click', () => header.classList.toggle('menu-open'));
-    $$('#nav a').forEach(a => a.addEventListener('click', () => header.classList.remove('menu-open')));
+    const toggle = $('#menu-toggle');
+    const setMenu = open => {
+      header.classList.toggle('menu-open', open);
+      root.classList.toggle('menu-open-lock', open);
+      toggle.setAttribute('aria-expanded', open);
+      toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+      if (lenis) open ? lenis.stop() : lenis.start();
+    };
+    toggle.addEventListener('click', () => setMenu(!header.classList.contains('menu-open')));
+    $$('#nav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    addEventListener('resize', () => { if (innerWidth > 1024 && header.classList.contains('menu-open')) setMenu(false); });
+
+    // Submenu "Produtos": abre no clique (celular e teclado) e no hover (desktop, pelo CSS)
+    $$('.nav-dd').forEach(dd => {
+      const btn = $('.nav-dd-btn', dd);
+      const set = open => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+      btn.addEventListener('click', e => { e.stopPropagation(); set(!dd.classList.contains('open')); });
+      document.addEventListener('click', e => { if (!dd.contains(e.target) && innerWidth > 1024) set(false); });
+      dd.addEventListener('focusout', e => { if (innerWidth > 1024 && !dd.contains(e.relatedTarget)) set(false); });
+    });
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      $$('.nav-dd.open').forEach(dd => { dd.classList.remove('open'); $('.nav-dd-btn', dd).setAttribute('aria-expanded', false); });
+      if (header.classList.contains('menu-open')) { setMenu(false); toggle.focus(); }
+    });
   });
 
   run('imagens', () => {
@@ -43,7 +66,8 @@
   });
 
   run('titulos', () => {
-    if (reduceMotion) return;
+    // no celular o título aparece inteiro, sem animação palavra por palavra
+    if (reduceMotion || innerWidth < 768) return;
     $$('[data-split]').forEach(el => {
       let i = 0;
       const wrap = () => {
@@ -158,48 +182,6 @@
     simulate();
   });
 
-  run('busca', () => {
-    const cmdk = $('#cmdk'), cmdkInput = $('#cmdk-input'), cmdkList = $('#cmdk-list');
-    const commands = [
-      { label: 'Início', href: 'index.html', hint: 'Página' },
-      { label: 'Nossos produtos', href: 'index.html#produtos', hint: 'Início' },
-      { label: 'Apollo Drive', href: 'index.html#apollo-drive', hint: 'Produto' },
-      { label: 'Para quem é o Apollo Drive', href: 'index.html#para-quem', hint: 'Produto' },
-      { label: 'Módulos do Apollo Drive', href: 'index.html#modulos', hint: 'Produto' },
-      { label: 'Tour pelo sistema', href: 'index.html#tour', hint: 'Produto' },
-      { label: 'Planos e preços', href: 'planos.html', hint: 'Página' },
-      { label: 'Comparar planos', href: 'planos.html#comparar', hint: 'Planos' },
-      { label: 'Serviços', href: 'servicos.html', hint: 'Página' },
-      { label: 'Projetos sob medida', href: 'servicos.html#sob-medida', hint: 'Serviços' },
-      { label: 'Sobre a Apollo', href: 'sobre.html', hint: 'Página' },
-      { label: 'Contato', href: 'sobre.html#contato', hint: 'Sobre' },
-      { label: 'Área do cliente', href: 'area-cliente.html', hint: 'Conta' }
-    ];
-    let sel = 0, filtered = commands;
-    const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const render = () => {
-      const q = norm(cmdkInput.value.trim());
-      filtered = commands.filter(c => norm(c.label).includes(q));
-      sel = Math.min(sel, Math.max(filtered.length - 1, 0));
-      cmdkList.innerHTML = filtered.length
-        ? filtered.map((c, i) => `<li class="${i === sel ? 'sel' : ''}"><a href="${c.href}">${c.label}<span>${c.hint}</span></a></li>`).join('')
-        : '<li class="cmdk-empty">Nenhum resultado</li>';
-    };
-    const open = () => { cmdk.classList.add('open'); cmdkInput.value = ''; sel = 0; render(); lenis && lenis.stop(); setTimeout(() => cmdkInput.focus(), 10); };
-    const close = () => { cmdk.classList.remove('open'); lenis && lenis.start(); };
-    $('#cmdk-open').addEventListener('click', open);
-    cmdk.addEventListener('click', e => { if (e.target === cmdk || e.target.closest('a')) close(); });
-    cmdkInput.addEventListener('input', () => { sel = 0; render(); });
-    addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdk.classList.contains('open') ? close() : open(); return; }
-      if (!cmdk.classList.contains('open')) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowDown' && filtered.length) { e.preventDefault(); sel = (sel + 1) % filtered.length; render(); }
-      if (e.key === 'ArrowUp' && filtered.length) { e.preventDefault(); sel = (sel - 1 + filtered.length) % filtered.length; render(); }
-      if (e.key === 'Enter' && filtered[sel]) { close(); location.href = filtered[sel].href; }
-    });
-  });
-
   run('ano', () => { const y = $('#year'); if (y) y.textContent = new Date().getFullYear(); });
 
   /* ================= EFEITOS (decorativos) ================= */
@@ -227,7 +209,8 @@
       const href = a.getAttribute('href');
       if (href === '#') return;
       // Âncora na mesma página: rola suavemente
-      const samePage = href.startsWith('#') || a.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '');
+      const clean = p => p.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
+      const samePage = href.startsWith('#') || (a.origin === location.origin && clean(a.pathname) === clean(location.pathname));
       if (samePage && a.hash && $(a.hash)) {
         e.preventDefault();
         header.classList.remove('menu-open');
@@ -235,7 +218,7 @@
         return;
       }
       // Outra página do site: transição com fade
-      if (fade && /\.html(#|$)/.test(href) && !/^https?:/.test(href)) {
+      if (fade && a.origin === location.origin && !samePage && !a.hasAttribute('download')) {
         e.preventDefault();
         fade.classList.add('on');
         setTimeout(() => { location.href = a.href; }, 400);

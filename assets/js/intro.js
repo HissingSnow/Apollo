@@ -35,14 +35,25 @@
     try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); }
     catch (e) { return false; }
   })();
-  if (!window.THREE || !webglOk) { finish(true); return; }
+  if (!webglOk) { finish(true); return; }
 
   /* ---------- Controles: pular, teclado, bloquear rolagem por baixo ---------- */
   intro.querySelector('.intro-skip').addEventListener('click', () => finish(false));
   addEventListener('keydown', e => { if (!finished && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); finish(false); } });
   ['wheel', 'touchmove'].forEach(type => intro.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
 
-  try { build(); } catch (err) { console.error('[Apollo] intro:', err); finish(true); }
+  /* ---------- three.js só é baixado quando a intro vai rodar (desktop, 1ª visita) ---------- */
+  const start = () => { if (finished) return; try { build(); } catch (err) { console.error('[Apollo] intro:', err); finish(true); } };
+  if (window.THREE) start();
+  else {
+    const tag = document.createElement('script');
+    tag.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    tag.async = true;
+    const giveUp = setTimeout(() => finish(true), 8000); // rede lenta: libera o site
+    tag.onload = () => { clearTimeout(giveUp); window.THREE ? start() : finish(true); };
+    tag.onerror = () => { clearTimeout(giveUp); finish(true); };
+    document.head.append(tag);
+  }
 
   function build() {
     const THREE = window.THREE;
