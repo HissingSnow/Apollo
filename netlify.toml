@@ -1,15 +1,68 @@
 # Páginas estáticas vão para "dist"; as funções da Área do Cliente ficam em netlify/functions.
 [build]
-  command = "rm -rf dist && mkdir dist && cp -r *.html assets dist/"
+  command = "rm -rf dist && mkdir dist && cp -r *.html produtos assets robots.txt sitemap.xml dist/"
   publish = "dist"
 
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-# Área do Cliente nunca vai para cache de buscadores
+# Área do Cliente nunca vai para cache de buscadores (com e sem .html)
 [[headers]]
   for = "/area-cliente.html"
   [headers.values]
     X-Robots-Tag = "noindex"
     Cache-Control = "no-store"
+
+[[headers]]
+  for = "/area-cliente"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"
+
+# ===== p13: endereços novos sem .html =====
+[[redirects]]
+  from = "/solucoes"
+  to = "/solucoes.html"
+  status = 200
+
+[[redirects]]
+  from = "/servicos"
+  to = "/servicos.html"
+  status = 200
+
+[[redirects]]
+  from = "/sobre"
+  to = "/sobre.html"
+  status = 200
+
+# ===== p13: links antigos (301) para não quebrar o que já foi divulgado =====
+# Planos saiu da raiz e foi para dentro do produto
+[[redirects]]
+  from = "/planos"
+  to = "/produtos/apollo-drive/planos/"
+  status = 301
+
+[[redirects]]
+  from = "/planos.html"
+  to = "/produtos/apollo-drive/planos/"
+  status = 301
+
+# Atalhos
+[[redirects]]
+  from = "/apollo-drive"
+  to = "/produtos/apollo-drive/"
+  status = 301
+
+[[redirects]]
+  from = "/como-trabalhamos"
+  to = "/#como-trabalhamos"
+  status = 301
+
+[[redirects]]
+  from = "/contato"
+  to = "/sobre#contato"
+  status = 301
+
+# Âncoras antigas (#apollo-drive, #modulos, #tour na home e #sob-medida em Serviços)
+# não chegam ao servidor: um script em cada página faz esse redirecionamento.
