@@ -34,7 +34,7 @@
       var forceIntro = /[?&]intro\b/.test(location.search);
       var seenIntro = sessionStorage.getItem('apolloIntro');
       var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var desktop = window.matchMedia && matchMedia('(min-width: 1024px)').matches;
+      var desktop = window.matchMedia && matchMedia('(min-width: 1025px)').matches;
       if ((forceIntro || !seenIntro) && desktop && !calm && !location.hash) document.documentElement.classList.add('intro-on');
     } catch (e) {}
   </script>
@@ -94,9 +94,10 @@
         </div>
       </nav>
       <div class="header-actions">
+        <a href="https://apollo-drive.onrender.com" target="_blank" rel="noopener" class="hdr-login">Entrar no Apollo Drive</a>
         <a href="https://wa.me/5511949371451?text=Ol%C3%A1!%20Quero%20falar%20com%20a%20Apollo." target="_blank" rel="noopener" class="btn btn-gold btn-sm hdr-cta">Agendar diagnóstico</a>
         <a href="https://wa.me/5511949371451?text=Ol%C3%A1!%20Quero%20falar%20com%20a%20Apollo." target="_blank" rel="noopener" class="btn btn-gold btn-sm hdr-talk">Conversar</a>
-        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#i-menu"/></svg></button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><svg class="i ic-open" aria-hidden="true"><use href="#i-menu"/></svg><svg class="i ic-close" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
     </div>
   </header>
@@ -202,7 +203,7 @@
             <p class="product-sub">Gestão comercial na nuvem</p>
             <p class="product-desc">Sistema de gestão comercial na nuvem. Roda no navegador e pode ser instalado no celular.</p>
             <div class="product-ctas">
-              <a href="https://wa.me/5511949371451?text=Ol%C3%A1!%20Quero%20conhecer%20o%20Apollo%20Drive." target="_blank" rel="noopener" class="btn btn-gold btn-sm">Agende uma demonstração <svg class="i"><use href="#i-arrow"/></svg></a>
+              <a href="https://wa.me/5511949371451?text=Ol%C3%A1!%20Quero%20conhecer%20o%20Apollo%20Drive." target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Agendar demonstração <svg class="i"><use href="#i-arrow"/></svg></a>
               <a href="/produtos/apollo-drive/" class="btn btn-ghost btn-sm">Conhecer o Apollo Drive</a>
             </div>
             <div class="shot-wrap">
@@ -255,10 +256,10 @@
           <div class="reveal d1" style="justify-self:end"><a href="/solucoes" class="btn btn-ghost">Ver soluções sob medida <svg class="i"><use href="#i-arrow"/></svg></a></div>
         </div>
         <div class="services">
-          <a href="/solucoes#sistemas-web" class="svc glass reveal"><div class="ic"><svg class="i"><use href="#i-code"/></svg></div><h3>Sistemas web</h3><p>Plataformas internas acessíveis de qualquer lugar.</p><div class="svc-price"><span>a partir de</span><b>R$ 15.000</b></div></a>
-          <a href="/solucoes#integracoes" class="svc glass reveal d1"><div class="ic"><svg class="i"><use href="#i-db"/></svg></div><h3>Integrações</h3><p>Conectamos seus sistemas e planilhas.</p><div class="svc-price"><span>a partir de</span><b>R$ 3.900</b></div></a>
-          <a href="/solucoes#paineis" class="svc glass reveal d2"><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><h3>Painéis e indicadores</h3><p>Os números que importam em um só painel.</p><div class="svc-price"><span>a partir de</span><b>R$ 1.890</b></div></a>
-          <a href="/solucoes#automacoes" class="svc glass reveal d3"><div class="ic"><svg class="i"><use href="#i-bot"/></svg></div><h3>Automações</h3><p>Menos tarefas manuais, mais tempo para o que importa.</p><div class="svc-price"><span>a partir de</span><b>R$ 1.290</b></div></a>
+          <a href="/solucoes#sistemas-web" class="svc glass reveal"><div class="ic"><svg class="i"><use href="#i-code"/></svg></div><h3>Sistemas web</h3><p>Plataformas internas acessíveis de qualquer lugar.</p><div class="svc-price"><span>a partir de</span><b>R$&nbsp;15.000</b></div></a>
+          <a href="/solucoes#integracoes" class="svc glass reveal d1"><div class="ic"><svg class="i"><use href="#i-db"/></svg></div><h3>Integrações</h3><p>Conectamos seus sistemas e planilhas.</p><div class="svc-price"><span>a partir de</span><b>R$&nbsp;3.900</b></div></a>
+          <a href="/solucoes#paineis" class="svc glass reveal d2"><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><h3>Painéis e indicadores</h3><p>Os números que importam em um só painel.</p><div class="svc-price"><span>a partir de</span><b>R$&nbsp;1.890</b></div></a>
+          <a href="/solucoes#automacoes" class="svc glass reveal d3"><div class="ic"><svg class="i"><use href="#i-bot"/></svg></div><h3>Automações</h3><p>Menos tarefas manuais, mais tempo para o que importa.</p><div class="svc-price"><span>a partir de</span><b>R$&nbsp;1.290</b></div></a>
         </div>
         <p class="price-disclaimer reveal">Valores de referência. A proposta final sai depois do diagnóstico gratuito.</p>
       </div>
@@ -313,7 +314,6 @@
       </div>
       <div class="footer-word" aria-hidden="true">Apollo.</div>
       <div class="footer-bottom">
-        <!-- TODO: razão social ao lado do CNPJ e links de Termos de uso e Privacidade (LGPD) quando os textos existirem -->
         <span>© <span id="year">2026</span> Apollo · CNPJ 52.530.341/0001-72</span>
         <span><a href="/?intro" class="replay-intro">Rever introdução</a><span class="replay-sep"> · </span>Feito no Brasil.</span>
       </div>

@@ -49,6 +49,8 @@
       btn.addEventListener('click', e => { e.stopPropagation(); set(!dd.classList.contains('open')); });
       document.addEventListener('click', e => { if (!dd.contains(e.target) && innerWidth > 1024) set(false); });
       dd.addEventListener('focusout', e => { if (innerWidth > 1024 && !dd.contains(e.relatedTarget)) set(false); });
+      // No desktop, o submenu fecha quando a página rola
+      addEventListener('scroll', () => { if (innerWidth > 1024 && dd.classList.contains('open')) set(false); }, { passive: true });
     });
     addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
@@ -86,6 +88,9 @@
           });
           node.replaceWith(frag);
         } else if (node.nodeType === 1 && node.tagName !== 'BR') {
+          // O ponto final fica grudado na palavra anterior (não quebra sozinho para a linha de baixo)
+          const prev = node.previousSibling;
+          if (node.classList.contains('dot') && prev && prev.nodeType === 1 && prev.classList.contains('w')) { prev.firstChild.append(node); return; }
           const [w, inner] = wrap(); node.replaceWith(w); inner.append(node);
         }
       });
@@ -317,6 +322,26 @@
       });
       btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
     });
+  });
+
+  // Rótulos da órbita: passam para a esquerda do planeta quando não cabem na tela
+  run('orbita-rotulos', () => {
+    const planets = $$('.orbit-system .planet-inner');
+    if (!planets.length) return;
+    const check = () => {
+      if (document.hidden || !planets[0].offsetParent) return;
+      const W = document.documentElement.clientWidth;
+      planets.forEach(p => {
+        const s = $('.sphere', p).getBoundingClientRect();
+        const w = $('.planet-label', p).offsetWidth;
+        const flipped = p.classList.contains('flip');
+        const room = W - 16 - (s.right + 8);
+        if (!flipped && room < w) p.classList.add('flip');
+        else if (flipped && room > w + 40) p.classList.remove('flip');
+      });
+    };
+    check();
+    setInterval(check, 200);
   });
 
   run('orbita-3d', () => {
